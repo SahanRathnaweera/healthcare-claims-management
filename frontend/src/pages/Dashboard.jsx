@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { FolderOpen, CheckCircle2, Clock, AlertTriangle, Wallet, CreditCard, ClipboardPlus, Plus } from 'lucide-react'
 import { getDashboardSummary } from '../api/dashboardApi'
 import KpiCard from '../components/dashboard/KpiCard'
+import PaymentOverviewChart from '../components/dashboard/PaymentOverviewChart'
+import DenialCategories from '../components/dashboard/DenialCategories'
 
 const rs = (n) => `Rs. ${(n / 1_000_000).toFixed(2)}M`
 
@@ -49,6 +51,10 @@ export default function Dashboard() {
                 <KpiCard icon={Wallet} label="Outstanding Payments" value={rs(data.outstandingPayments.value)} change={data.outstandingPayments.change} note={data.outstandingPayments.note} goodWhenUp={false} />
               </>
             )}
+      </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <PaymentOverviewChart />
+        <DenialCategories />
       </div>
     </div>
   )
