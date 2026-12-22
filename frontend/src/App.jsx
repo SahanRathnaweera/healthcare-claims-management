@@ -1,3 +1,4 @@
+import Dashboard from './pages/Dashboard.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Activity, ArrowDown, ArrowDownUp, ArrowLeft, ArrowUp, Bell, CalendarDays,
@@ -334,7 +335,9 @@ function App() {
               <button onClick={() => setReloadClaims((current) => current + 1)}>Try again</button>
             </div>
           )}
-          {activeNav !== 'Claims Management' ? (
+          {activeNav === 'Dashboard' ? (
+            <Dashboard onNavigate={(label) => setNavigation({ label })} />
+          ) : activeNav !== 'Claims Management' ? (
             <PlaceholderPage title={activeNav} />
           ) : selectedId && detailLoading ? (
             <PageState loading title="Loading claim details" description={`Retrieving ${selectedId}...`} />
