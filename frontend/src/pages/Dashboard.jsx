@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart,
+  Area, AreaChart, Cell, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis,
 } from 'recharts'
 import {
@@ -44,10 +44,6 @@ function DashKpi({ icon: Icon, tone, label, value, note }) {
   )
 }
 
-function SampleTag() {
-  return <span className="sample-tag">SAMPLE DATA</span>
-}
-
 export default function Dashboard({ onNavigate }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -87,7 +83,7 @@ export default function Dashboard({ onNavigate }) {
     )
   }
 
-  const { totals, statusDistribution, trend, recentClaims, paymentOverview, denialCategories, upcomingTasks } = data
+  const { totals, statusDistribution, trend, recentClaims } = data
   const donutTotal = statusDistribution.reduce((s, d) => s + d.value, 0)
 
   return (
@@ -110,7 +106,7 @@ export default function Dashboard({ onNavigate }) {
         <DashKpi icon={CheckCircle2} tone="green" label="Paid Claims" value={totals.paid.toLocaleString()} note="Paid + partially paid" />
         <DashKpi icon={Clock3} tone="amber" label="Pending Claims" value={totals.pending.toLocaleString()} note="Submitted + pending" />
         <DashKpi icon={AlertTriangle} tone="red" label="Denied Claims" value={totals.denied.toLocaleString()} note={totals.total ? `${((totals.denied / totals.total) * 100).toFixed(1)}% of all claims` : '—'} />
-        <DashKpi icon={Wallet} tone="blue" label="Outstanding Payments" value={moneyShort(totals.outstanding)} note="Approx. unpaid claim amounts" />
+        <DashKpi icon={Wallet} tone="blue" label="Outstanding Payments" value={moneyShort(totals.outstanding)} note="Estimated from unpaid claims" />
       </section>
 
       <div className="dash-row dash-row-2-1">
@@ -166,45 +162,7 @@ export default function Dashboard({ onNavigate }) {
         </section>
       </div>
 
-      <div className="dash-row dash-row-1-1">
-        <section className="panel dash-panel">
-          <div className="panel-heading">
-            <div><h2>Payment Overview<SampleTag /></h2><p>Received vs Outstanding by billing cycle</p></div>
-            <div className="bar-legend">
-              <span><i style={{ background: 'var(--blue-strong)' }} />Received</span>
-              <span><i style={{ background: 'var(--line)' }} />Outstanding</span>
-            </div>
-          </div>
-          <div className="dash-body chart-box">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={paymentOverview.quarters} barGap={8} margin={{ top: 10, right: 8, left: 8, bottom: 0 }}>
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={axisTick} />
-                <Tooltip content={<ChartTip />} cursor={{ fill: 'transparent' }} />
-                <Bar name="Received" dataKey="received" fill="var(--blue-strong)" radius={[4, 4, 0, 0]} barSize={26} />
-                <Bar name="Outstanding" dataKey="outstanding" fill="var(--subtle)" fillOpacity={0.5} radius={[4, 4, 0, 0]} barSize={26} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="dash-body dash-foot">
-            <span>Total Collected YTD: <strong>{money(paymentOverview.totalCollectedYtd)}</strong></span>
-            <span>Target Achievement: <strong>{paymentOverview.targetAchievement}%</strong></span>
-          </div>
-        </section>
-
-        <section className="panel dash-panel">
-          <div className="panel-heading"><div><h2>Denial Categories<SampleTag /></h2><p>Top root causes for claim rejections</p></div></div>
-          <div className="dash-body">
-            {denialCategories.map((c, i) => (
-              <div className="denial-row" key={c.name}>
-                <div className="denial-row-top"><span>{i + 1}. {c.name}</span><span><strong>{c.percent}%</strong> <small>({money(c.amount)})</small></span></div>
-                <div className="denial-track"><i style={{ width: `${Math.min(100, c.percent * 2)}%`, background: c.color }} /></div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <div className="dash-row dash-row-2-1">
+      <div className="dash-row">
         <section className="panel dash-panel">
           <div className="panel-heading">
             <div><h2>Recent Claims</h2><p>Latest claims submitted</p></div>
@@ -229,31 +187,9 @@ export default function Dashboard({ onNavigate }) {
             </table>
           </div>
         </section>
-
-        <section className="panel dash-panel">
-          <div className="panel-heading">
-            <div><h2>Upcoming Follow-up Tasks<SampleTag /></h2><p>Priority action items</p></div>
-          </div>
-          <div className="dash-body dash-tasks">
-            <div className="task-list">
-              {upcomingTasks.tasks.map((t) => (
-                <div className="task-row" key={t.claimId}>
-                  <div className="task-info">
-                    <strong>{t.title}</strong>
-                    <small><span className="claim-reference">{t.claimId}</span> <span>·</span> {t.due}</small>
-                  </div>
-                  <div className="task-meta"><span className={`priority priority-${t.priority.toLowerCase()}`}>{t.priority}</span></div>
-                </div>
-              ))}
-            </div>
-            <div className="dash-task-foot">
-              <button className="button button-outline" onClick={() => onNavigate('Follow-up Tasks')}>Go to Tasks Board ({upcomingTasks.pendingCount} Pending)</button>
-            </div>
-          </div>
-        </section>
       </div>
 
-      <p className="page-footnote">DASHBOARD <span>•</span> {data.live ? 'LIVE CLAIMS API' : 'MOCK CLAIMS'} <span>•</span> SAMPLE-DATA PANELS ARE LABELLED</p>
+      <p className="page-footnote">DASHBOARD <span>•</span> {data.live ? 'LIVE CLAIMS API' : 'MOCK CLAIMS'}</p>
     </>
   )
 }

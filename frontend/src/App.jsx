@@ -1,4 +1,5 @@
 import Dashboard from './pages/Dashboard.jsx'
+import Reports from './pages/Reports.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Activity, ArrowDown, ArrowDownUp, ArrowLeft, ArrowUp, Bell, CalendarDays,
@@ -337,6 +338,9 @@ function App() {
           )}
           {activeNav === 'Dashboard' ? (
             <Dashboard onNavigate={(label) => setNavigation({ label })} />
+          
+          ) : activeNav === 'Reports & Analytics' ? (
+            <Reports />
           ) : activeNav !== 'Claims Management' ? (
             <PlaceholderPage title={activeNav} />
           ) : selectedId && detailLoading ? (

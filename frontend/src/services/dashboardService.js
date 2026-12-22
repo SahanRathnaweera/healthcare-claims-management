@@ -1,6 +1,4 @@
 import { claimsService, isClaimsApiEnabled } from './claimsService'
-import { paymentOverviewSample, denialCategoriesSample, upcomingTasksSample } from '../data/dashboardMock'
-
 
 const GROUPS = {
   paid: ['Paid', 'Approved'],
@@ -38,7 +36,7 @@ export async function getDashboardData() {
   const appealed = countIn(claims, GROUPS.appealed)
   const denied = countIn(claims, GROUPS.denied)
 
-  
+
   const outstanding = claims.reduce((sum, c) => {
     if (GROUPS.paid.includes(c.status) || GROUPS.denied.includes(c.status)) return sum
     const paidSoFar = Number.isFinite(c.paidAmount) ? c.paidAmount : 0
@@ -65,9 +63,5 @@ export async function getDashboardData() {
     statusDistribution,
     trend: buildTrend(claims),
     recentClaims,
-    // Sample data until the backend provides these
-    paymentOverview: paymentOverviewSample,
-    denialCategories: denialCategoriesSample,
-    upcomingTasks: upcomingTasksSample,
   }
 }
