@@ -35,7 +35,10 @@ const outstandingOf = (c) =>
 
 export async function getReportsData({ from, to }) {
   if (!from || !to || from > to) throw new Error('Choose a valid date range (start date must be before end date).')
-
+  const a = new Date(`${from}T00:00:00`)
+  const b = new Date(`${to}T00:00:00`)
+  const spanMonths = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1
+  if (spanMonths > 24) throw new Error('Please choose a date range of 24 months or less.')
   const all = await claimsService.getClaims()
   const claims = all.filter((c) => c.submittedDate >= from && c.submittedDate <= to)
 

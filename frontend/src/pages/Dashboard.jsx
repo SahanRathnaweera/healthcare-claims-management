@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { getDashboardData } from '../services/dashboardService'
 import './dashboard.css'
+import { friendlyError } from '../services/friendlyError'
+import { getCurrentUser } from '../services/userService'
 
 const money = (n) => `Rs. ${Number(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 0 })}`
 const moneyShort = (n) => (n >= 1_000_000 ? `Rs. ${(n / 1_000_000).toFixed(2)}M` : money(n))
@@ -49,6 +51,7 @@ export default function Dashboard({ onNavigate }) {
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
   const [range, setRange] = useState(12)
+  const [userName, setUserName] = useState('')
 
   useEffect(() => {
     let active = true
@@ -56,9 +59,17 @@ export default function Dashboard({ onNavigate }) {
     setError('')
     getDashboardData()
       .then((d) => { if (active) setData(d) })
-      .catch((e) => { if (active) setError(e.message || 'Unable to load dashboard data.') })
+      .catch((e) => { if (active) setError(friendlyError(e, 'dashboard')) })
     return () => { active = false }
   }, [reload])
+
+    useEffect(() => {
+    let active = true
+    getCurrentUser()
+      .then((u) => { if (active && u?.fullName) setUserName(u.fullName.trim().split(/\s+/)[0]) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   if (error) {
     return (
@@ -91,7 +102,7 @@ export default function Dashboard({ onNavigate }) {
       <div className="page-heading">
         <div>
           <div className="overline">REVENUE CYCLE MANAGEMENT <span>•</span> OVERVIEW</div>
-          <h1>{greeting()}, Nimal</h1>
+                    <h1>{greeting()}{userName ? `, ${userName}` : ''}</h1>
           <p className="subheading">Here is what is happening with your claims today.</p>
         </div>
         <div className="page-heading-actions">

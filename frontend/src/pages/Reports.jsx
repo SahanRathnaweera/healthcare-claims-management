@@ -10,6 +10,7 @@ import {
 import { getReportsData, periodRowsToCsv } from '../services/reportsService'
 import './dashboard.css'
 import './reports.css'
+import { friendlyError } from '../services/friendlyError'
 
 const TABS = ['Claims Summary', 'Denial Analysis', 'Payment Summary', 'Operational Performance']
 const money = (n) => `Rs. ${Number(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 0 })}`
@@ -41,6 +42,16 @@ function RepKpi({ icon: Icon, tone, label, value, note }) {
   )
 }
 
+const iso = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const PRESETS = [
+  { label: 'This month', get: () => { const n = new Date(); return { from: iso(new Date(n.getFullYear(), n.getMonth(), 1)), to: iso(new Date(n.getFullYear(), n.getMonth() + 1, 0)) } } },
+  { label: 'Last 3 months', get: () => { const n = new Date(); return { from: iso(new Date(n.getFullYear(), n.getMonth() - 2, 1)), to: iso(new Date(n.getFullYear(), n.getMonth() + 1, 0)) } } },
+  { label: 'Last 12 months', get: () => { const n = new Date(); return { from: iso(new Date(n.getFullYear(), n.getMonth() - 11, 1)), to: iso(new Date(n.getFullYear(), n.getMonth() + 1, 0)) } } },
+  { label: 'This year', get: () => { const y = new Date().getFullYear(); return { from: `${y}-01-01`, to: `${y}-12-31` } } },
+]
+
 export default function Reports() {
   const [range, setRange] = useState({ from: `${thisYear}-01-01`, to: `${thisYear}-12-31` })
   const [tab, setTab] = useState(TABS[0])
@@ -54,7 +65,7 @@ export default function Reports() {
     setError('')
     getReportsData(range)
       .then((d) => { if (active) setData(d) })
-      .catch((e) => { if (active) setError(e.message || 'Unable to load report data.') })
+      .catch((e) => { if (active) setError(friendlyError(e, 'report')) })
     return () => { active = false }
   }, [range, reload])
 
@@ -75,7 +86,20 @@ export default function Reports() {
         <h1>Reports &amp; Analytics</h1>
         <p className="subheading">Claims volume, settlement status, denial distribution, and financial metrics.</p>
       </div>
-      <div className="rep-controls">
+            <div className="rep-controls">
+        <select
+          aria-label="Quick date range"
+          className="rep-preset"
+          defaultValue=""
+          onChange={(e) => {
+            const preset = PRESETS.find((p) => p.label === e.target.value)
+            if (preset) setRange(preset.get())
+            e.target.value = ''
+          }}
+        >
+          <option value="" disabled>Quick range</option>
+          {PRESETS.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
+        </select>
         <label className="date-filter">
           <CalendarDays size={15} />
           <input aria-label="Report start date" type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
